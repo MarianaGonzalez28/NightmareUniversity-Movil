@@ -1,3 +1,7 @@
+// RegisterScreen.kt
+// Pantalla para crear una cuenta (usuario, correo y contraseña con confirmación).
+// Por ahora el registro es simulado: solo guarda el nombre en memoria.
+
 package com.mariana.nightmareuniversity.presentation.auth
 
 import androidx.compose.foundation.layout.*
@@ -23,20 +27,29 @@ import com.mariana.nightmareuniversity.data.UserSession
 import com.mariana.nightmareuniversity.navigation.AppScreen
 import com.mariana.nightmareuniversity.ui.theme.AzulClaro
 
+/**
+ * Pantalla de registro.
+ *
+ * @param navController controlador para ir a Inicio o regresar al Login
+ */
 @Composable
 fun RegisterScreen(navController: NavHostController) {
+    // rememberSaveable conserva lo escrito aunque se gire la pantalla
     var usuario by rememberSaveable { mutableStateOf("") }
     var correo by rememberSaveable { mutableStateOf("") }
     var contrasena by rememberSaveable { mutableStateOf("") }
     var confirmar by rememberSaveable { mutableStateOf("") }
 
+    // Validaciones del formulario: las contraseñas deben coincidir
     val coinciden = contrasena == confirmar
+    // El botón se habilita si hay usuario y correo, la contraseña tiene 6 o más caracteres y coincide
     val habilitado = usuario.isNotBlank() && correo.isNotBlank() &&
             contrasena.length >= 6 && coinciden
 
     Column(
         modifier = Modifier
             .fillMaxSize()
+            // Permite hacer scroll cuando el teclado ocupa espacio
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp)
             .padding(top = 48.dp, bottom = 32.dp),
@@ -55,6 +68,7 @@ fun RegisterScreen(navController: NavHostController) {
         GameTextField(contrasena, { contrasena = it }, "Contraseña", isPassword = true, keyboardType = KeyboardType.Password)
         GameTextField(confirmar, { confirmar = it }, "Confirmar contraseña", isPassword = true, keyboardType = KeyboardType.Password)
 
+        // Avisa solo cuando ya se empezó a escribir la confirmación y no coincide
         if (confirmar.isNotEmpty() && !coinciden) {
             Text("Las contraseñas no coinciden", color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
         }
@@ -63,6 +77,7 @@ fun RegisterScreen(navController: NavHostController) {
             text = "Registrarme",
             enabled = habilitado,
             onClick = {
+                // Guarda el nombre en memoria para mostrarlo en el Perfil (aún no se guarda en una base de datos)
                 UserSession.iniciar(usuario)
                 navController.navigate(AppScreen.Inicio.route) {
                     popUpTo(AppScreen.Login.route) { inclusive = true }
@@ -76,6 +91,7 @@ fun RegisterScreen(navController: NavHostController) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text("¿Ya tienes cuenta?", fontSize = 14.sp)
+            // Regresa a la pantalla anterior (el Login)
             TextButton(onClick = { navController.popBackStack() }) {
                 Text("Inicia sesión", color = AzulClaro, fontWeight = FontWeight.SemiBold)
             }

@@ -1,3 +1,7 @@
+// LoginScreen.kt
+// Pantalla de inicio de sesión (correo y contraseña).
+// Por ahora el acceso es simulado: no se valida contra ninguna base de datos.
+
 package com.mariana.nightmareuniversity.presentation.auth
 
 import androidx.compose.foundation.layout.*
@@ -24,11 +28,18 @@ import com.mariana.nightmareuniversity.navigation.AppScreen
 import com.mariana.nightmareuniversity.ui.theme.Acento
 import com.mariana.nightmareuniversity.ui.theme.AzulClaro
 
+/**
+ * Pantalla de Login. El estado (correo, contraseña, mensajes) vive en LoginViewModel.
+ *
+ * @param navController controlador para ir a Inicio o a Registro
+ * @param loginViewModel ViewModel de esta pantalla (se crea automáticamente)
+ */
 @Composable
 fun LoginScreen(
     navController: NavHostController,
     loginViewModel: LoginViewModel = viewModel()
 ) {
+    // Observa el estado del ViewModel; la pantalla se redibuja cuando cambia
     val uiState by loginViewModel.uiState.collectAsStateWithLifecycle()
 
     Column(
@@ -59,27 +70,33 @@ fun LoginScreen(
             isPassword = true,
             keyboardType = KeyboardType.Password
         )
+        // Pendiente: recuperar contraseña
         TextButton(onClick = { /* TODO recuperar contraseña */ }) {
             Text("¿Olvidaste tu contraseña?", color = AzulClaro, fontWeight = FontWeight.SemiBold)
         }
         GameButton(
             text = "Entrar",
+            // El botón se habilita solo si el correo tiene @ y la contraseña tiene al menos 6 caracteres
             enabled = uiState.isLoginEnable,
             onClick = {
                 loginViewModel.login(onSuccess = {
+                    // Mientras no haya base de datos, el nombre se toma de lo que va antes del @ del correo
                     UserSession.iniciar(uiState.email.substringBefore("@"))
                     navController.navigate(AppScreen.Inicio.route) {
+                        // Quita el Login del historial para que, al presionar atrás, no se regrese a él
                         popUpTo(AppScreen.Login.route) { inclusive = true }
                     }
                 })
             }
         )
+        // Muestra el mensaje de estado (por ahora solo "Bienvenido")
         uiState.statusMessage?.let { mensaje ->
             Text(
                 text = mensaje,
                 color = if (uiState.isSuccess) Acento else MaterialTheme.colorScheme.error
             )
         }
+        // Empuja la fila de registro hasta el final de la pantalla
         Spacer(Modifier.weight(1f))
         Row(
             modifier = Modifier.fillMaxWidth(),

@@ -1,3 +1,7 @@
+// RankingScreen.kt
+// Pantalla de Ranking: podio con los 3 primeros lugares y lista con el resto de los jugadores.
+// Se ordena por el puntaje general (Nivel 1 + Nivel 2).
+
 package com.mariana.nightmareuniversity.presentation.ranking
 
 import androidx.compose.foundation.layout.*
@@ -16,11 +20,15 @@ import com.mariana.nightmareuniversity.data.PlayerScore
 import com.mariana.nightmareuniversity.data.SampleData
 import com.mariana.nightmareuniversity.ui.theme.AzulClaro
 
+/** Pantalla de Ranking. Por ahora lee los datos de ejemplo de SampleData. */
 @Composable
 fun RankingScreen() {
     val lista = SampleData.ranking
+    // El podio necesita al menos 3 jugadores; si hay menos, solo se muestra la lista
     val hayPodio = lista.size >= 3
+    // Jugadores que van debajo del podio
     val resto = if (hayPodio) lista.drop(3) else lista
+    // Número de lugar con el que empieza la lista
     val inicio = if (hayPodio) 4 else 1
 
     Column(Modifier.fillMaxSize()) {
@@ -41,6 +49,7 @@ fun RankingScreen() {
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.Bottom
                 ) {
+                    // Orden visual del podio: 2.º lugar a la izquierda, 1.º al centro (más alto) y 3.º a la derecha
                     Podium(2, lista[1], 70.dp, Modifier.weight(1f))
                     Podium(1, lista[0], 100.dp, Modifier.weight(1f))
                     Podium(3, lista[2], 56.dp, Modifier.weight(1f))
@@ -59,6 +68,13 @@ fun RankingScreen() {
     }
 }
 
+/**
+ * Un lugar del podio: avatar, nombre y una columna cuya altura depende de la posición.
+ *
+ * @param posicion lugar (1, 2 o 3)
+ * @param jugador datos del jugador
+ * @param alto altura de la columna del podio
+ */
 @Composable
 private fun Podium(posicion: Int, jugador: PlayerScore, alto: Dp, modifier: Modifier = Modifier) {
     Column(

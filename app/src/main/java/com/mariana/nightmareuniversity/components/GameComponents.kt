@@ -1,3 +1,8 @@
+// GameComponents.kt
+// Componentes reutilizables con el estilo del juego (botones, campos de texto, tarjetas,
+// barras superior e inferior, avatar, fila de jugador, logo e ilustración).
+// Todas las pantallas los usan para mantener el mismo diseño.
+
 package com.mariana.nightmareuniversity.components
 
 import androidx.compose.foundation.*
@@ -31,8 +36,21 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 
+/**
+ * Convierte un número a texto de 4 dígitos, rellenando con ceros a la izquierda.
+ * Ejemplo: 85 se muestra como "0085".
+ */
 fun Int.formatoPuntos(): String = toString().padStart(4, '0')
 
+/**
+ * Botón principal del juego.
+ *
+ * @param text texto que se muestra dentro del botón
+ * @param onClick acción que se ejecuta al tocarlo
+ * @param modifier ajustes de tamaño y posición (por defecto ocupa todo el ancho)
+ * @param enabled si es false, el botón se ve apagado y no responde
+ * @param outlined si es true se ve como botón secundario (fondo oscuro y borde azul)
+ */
 @Composable
 fun GameButton(
     text: String,
@@ -58,6 +76,16 @@ fun GameButton(
     }
 }
 
+/**
+ * Campo de texto con el estilo del juego.
+ * Si isPassword es true oculta lo escrito y muestra un ojito para verlo u ocultarlo.
+ *
+ * @param value texto actual del campo
+ * @param onValueChange se ejecuta cada vez que el usuario escribe
+ * @param label etiqueta que se muestra sobre el campo
+ * @param isPassword indica si el campo es de contraseña
+ * @param keyboardType tipo de teclado (texto, correo, contraseña)
+ */
 @Composable
 fun GameTextField(
     value: String,
@@ -67,6 +95,7 @@ fun GameTextField(
     isPassword: Boolean = false,
     keyboardType: KeyboardType = KeyboardType.Text
 ) {
+    // Guarda si la contraseña se está mostrando; remember conserva el valor mientras la pantalla se redibuja
     var visible by remember { mutableStateOf(false) }
 
     OutlinedTextField(
@@ -76,8 +105,10 @@ fun GameTextField(
         modifier = modifier,
         singleLine = true,
         shape = RoundedCornerShape(10.dp),
+        // Oculta lo escrito con puntos solo si es contraseña y el ojito no está activado
         visualTransformation = if (isPassword && !visible) PasswordVisualTransformation() else VisualTransformation.None,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+        // El ojito aparece únicamente en los campos de contraseña
         trailingIcon = if (isPassword) {
             {
                 IconButton(onClick = { visible = !visible }) {
@@ -100,6 +131,10 @@ fun GameTextField(
     )
 }
 
+/**
+ * Contenedor básico con fondo oscuro, esquinas redondeadas y borde de color.
+ * Es la base de las tarjetas y de las filas del ranking.
+ */
 @Composable
 fun GameSurface(
     modifier: Modifier = Modifier,
@@ -116,6 +151,7 @@ fun GameSurface(
     )
 }
 
+/** Tarjeta que acomoda su contenido en columna, con espacio interno y entre elementos. */
 @Composable
 fun GameCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     GameSurface(modifier) {
@@ -127,6 +163,7 @@ fun GameCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
     }
 }
 
+/** Título pequeño de sección, siempre en mayúsculas y color azul claro. */
 @Composable
 fun SectionTitle(text: String) {
     Text(
@@ -138,6 +175,12 @@ fun SectionTitle(text: String) {
     )
 }
 
+/**
+ * Barra superior de cada pantalla, con el título y una línea inferior.
+ *
+ * @param title título que se muestra
+ * @param conLogo si es true, muestra el logo a la izquierda del título
+ */
 @Composable
 fun GameTopBar(title: String, conLogo: Boolean = false) {
     Column {
@@ -149,6 +192,7 @@ fun GameTopBar(title: String, conLogo: Boolean = false) {
                 .padding(horizontal = 20.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // El logo es opcional: solo se muestra en las pantallas que lo piden
             if (conLogo) {
                 Image(
                     painter = painterResource(R.drawable.logo),
@@ -163,6 +207,13 @@ fun GameTopBar(title: String, conLogo: Boolean = false) {
     }
 }
 
+/**
+ * Barra de navegación inferior hecha a mano.
+ *
+ * @param items lista de pares (ruta, texto) de cada pestaña
+ * @param currentRoute ruta de la pantalla actual, para resaltar su pestaña
+ * @param onSelect se ejecuta con la ruta de la pestaña que se toca
+ */
 @Composable
 fun GameBottomBar(
     items: List<Pair<String, String>>,
@@ -173,6 +224,7 @@ fun GameBottomBar(
         Box(Modifier.fillMaxWidth().height(2.dp).background(Borde))
         Row(Modifier.fillMaxWidth().height(64.dp)) {
             items.forEach { (route, label) ->
+                // La pestaña activa se pinta con el color primario
                 val selected = route == currentRoute
                 Box(
                     modifier = Modifier
@@ -194,6 +246,14 @@ fun GameBottomBar(
     }
 }
 
+/**
+ * Botones para elegir entre los niveles (Nivel 1 / Nivel 2).
+ * El botón del nivel seleccionado se ve relleno y los demás con borde.
+ *
+ * @param options textos de los botones
+ * @param selected posición del nivel seleccionado (0 = primero)
+ * @param onSelect se ejecuta con la posición del botón tocado
+ */
 @Composable
 fun LevelTabs(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -208,6 +268,12 @@ fun LevelTabs(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
     }
 }
 
+/**
+ * Imagen circular de perfil, usada en el ranking, el podio y el perfil.
+ *
+ * @param size diámetro del círculo
+ * @param imagen imagen de res/drawable (por defecto avatar_default)
+ */
 @Composable
 fun Avatar(size: Dp, @DrawableRes imagen: Int = R.drawable.avatar_default) {
     Image(
@@ -221,6 +287,14 @@ fun Avatar(size: Dp, @DrawableRes imagen: Int = R.drawable.avatar_default) {
     )
 }
 
+/**
+ * Fila del ranking con posición, avatar, nombre y puntaje.
+ *
+ * @param position número de lugar en el ranking
+ * @param name nombre del jugador
+ * @param score puntaje general (Nivel 1 + Nivel 2)
+ * @param highlight resalta la fila con borde más grueso (ya no se usa; antes servía para "Tu posición")
+ */
 @Composable
 fun PlayerRow(position: Int, name: String, score: Int, highlight: Boolean = false) {
     GameSurface(
@@ -241,6 +315,10 @@ fun PlayerRow(position: Int, name: String, score: Int, highlight: Boolean = fals
     }
 }
 
+/**
+ * Logo de Nightmare University (res/drawable/logo).
+ * Se usa en las pantallas de Login y Registro.
+ */
 @Composable
 fun LogoPlaceholder(modifier: Modifier = Modifier) {
     Image(
@@ -250,6 +328,7 @@ fun LogoPlaceholder(modifier: Modifier = Modifier) {
     )
 }
 
+/** Imagen grande de portada de la pantalla de Inicio (res/drawable/fondo_n1). */
 @Composable
 fun HeroIllustration(modifier: Modifier = Modifier) {
     val forma = RoundedCornerShape(8.dp)

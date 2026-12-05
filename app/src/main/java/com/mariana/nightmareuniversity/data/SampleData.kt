@@ -1,20 +1,39 @@
+// SampleData.kt
+// Datos de ejemplo de la app: jugadores del ranking y la historia de los dos niveles.
+// Pendiente: cuando se conecte Firebase, el ranking se leerá de la base de datos del juego.
+
 package com.mariana.nightmareuniversity.data
 
 import androidx.annotation.DrawableRes
 import com.mariana.nightmareuniversity.R
 
+/**
+ * Un jugador del ranking.
+ *
+ * @property name nombre que el jugador escribió al terminar el juego
+ * @property total puntaje general: suma de los dos niveles (ya viene sumado)
+ */
 data class PlayerScore(
     val name: String,
     val total: Int   // puntaje general (Nivel 1 + Nivel 2), ya sumado
 )
 
+/**
+ * Historia de un nivel.
+ *
+ * @property titulo título del nivel
+ * @property texto relato del nivel
+ * @property imagen imagen de fondo del nivel (id de res/drawable)
+ */
 data class NivelHistoria(
     val titulo: String,
     val texto: String,
     @DrawableRes val imagen: Int
 )
 
+/** Contiene los datos que usan las pantallas de Inicio, Ranking e Historia. */
 object SampleData {
+    // Jugadores de prueba; se reemplazarán por los puntajes finales que guarda el videojuego
     private val jugadores = listOf(
         PlayerScore("Jugador 1", 950),
         PlayerScore("Jugador 2", 920),
@@ -29,6 +48,8 @@ object SampleData {
     // Ranking general: ordenado de mayor a menor por el total
     val ranking: List<PlayerScore> = jugadores.sortedByDescending { it.total }
 
+    // Historia de cada nivel (título, texto e imagen).
+    // En los textos, \n significa salto de línea.
     val niveles = listOf(
         NivelHistoria(
             "El último recorrido",

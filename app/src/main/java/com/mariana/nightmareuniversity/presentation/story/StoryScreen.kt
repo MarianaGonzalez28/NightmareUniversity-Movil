@@ -1,3 +1,6 @@
+// StoryScreen.kt
+// Pantalla de Historia: muestra la imagen, el título y el relato de cada nivel.
+
 package com.mariana.nightmareuniversity.presentation.story
 
 import androidx.compose.foundation.Image
@@ -23,10 +26,13 @@ import com.mariana.nightmareuniversity.data.SampleData
 import com.mariana.nightmareuniversity.ui.theme.AzulFrio
 import com.mariana.nightmareuniversity.ui.theme.AzulProfundo
 
+/** Pantalla de Historia. Permite cambiar entre el Nivel 1 y el Nivel 2. */
 @Composable
 fun StoryScreen() {
+    // Nivel que se está leyendo: 0 = Nivel 1, 1 = Nivel 2 (se conserva al girar la pantalla)
     var nivel by rememberSaveable { mutableIntStateOf(0) }
     val forma = RoundedCornerShape(8.dp)
+    // Título, texto e imagen del nivel seleccionado
     val actual = SampleData.niveles[nivel]
 
     Column(Modifier.fillMaxSize()) {
@@ -35,8 +41,10 @@ fun StoryScreen() {
             modifier = Modifier.weight(1f).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            // Botones para cambiar de nivel
             LevelTabs(listOf("Nivel 1", "Nivel 2"), nivel) { nivel = it }
 
+            // Ilustración del nivel
             Image(
                 painter = painterResource(actual.imagen),
                 contentDescription = actual.titulo,
@@ -50,10 +58,12 @@ fun StoryScreen() {
 
             Text(actual.titulo, fontSize = 20.sp, fontWeight = FontWeight.Bold)
 
+            // El texto puede ser largo, por eso tiene su propio scroll
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                 Text(actual.texto, fontSize = 15.sp, lineHeight = 22.sp)
             }
 
+            // Botones para pasar de un nivel a otro; se desactivan en los extremos
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 GameButton("Anterior", { nivel = 0 }, Modifier.weight(1f), enabled = nivel > 0, outlined = true)
                 GameButton("Siguiente", { nivel = 1 }, Modifier.weight(1f), enabled = nivel < 1)
